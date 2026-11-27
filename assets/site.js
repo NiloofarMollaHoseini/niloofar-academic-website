@@ -1,0 +1,7 @@
+'use strict';
+const root=document.documentElement,fa=root.lang==='fa';
+const theme=document.getElementById('theme');theme?.addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}});
+const menu=document.getElementById('menu'),nav=document.getElementById('nav');menu?.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))});
+const dialog=document.getElementById('search-dialog'),query=document.getElementById('query'),results=document.getElementById('results');let data=[];
+function show(){const q=query.value.trim().toLocaleLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک');results.replaceChildren();const matches=data.filter(x=>(x.title+' '+x.text).toLocaleLowerCase().includes(q));for(const x of matches){const a=document.createElement('a');a.href=x.url;a.textContent=x.title;results.append(a)}if(!matches.length)results.textContent=fa?'صفحه‌ای مطابق جستجو یافت نشد.':'No matching pages.';}
+document.getElementById('search-open')?.addEventListener('click',async()=>{dialog.showModal();query.focus();try{if(!data.length)data=(await (await fetch('/assets/search.json')).json())[root.lang]||[];show()}catch(e){results.textContent=fa?'جستجو در دسترس نیست.':'Search unavailable.'}});document.getElementById('search-close')?.addEventListener('click',()=>dialog.close());query?.addEventListener('input',show);
